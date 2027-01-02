@@ -1,4 +1,4 @@
-# Erde's path decomposition conjecture for Q_6 and Q_10
+# Erde's path decomposition conjecture for Q_6, Q_10 and Q_12
 
 ## Result
 
@@ -10,18 +10,33 @@ This directory records explicit constructions proving the conjecture for:
 
 - **`n=6`**: `Q_6` is decomposed into four copies of `P_48`.
 - **`n=10`**: `Q_10` is decomposed into eight copies of `P_640`.
+- **`n=12`**: `Q_12` is decomposed into eight copies of `P_3072`.
 
-Together with known results (see below), these settle all admissible `k` for `n=6`
-and `n=10`. The general conjecture for all even `n` remains open.
+Together with known results (see below), these settle all admissible `k` for `n=6`,
+`n=10` and `n=12`.
 
-These results are self-verified, not peer-reviewed. No absolute priority is claimed.
+Note: a Lean 4 formalization claiming the full conjecture for all even `n` is
+publicly available at [emzeay/erde-hypercube-paths](https://github.com/emzeay/erde-hypercube-paths)
+(provisional research release, AI-assisted, not yet externally reviewed by
+mathematicians). The results in this directory are independent explicit
+certificates for the small cases `n=6`, `n=10` and `n=12`; no absolute priority is claimed.
+
+These results are self-verified, not peer-reviewed.
+
+Further explicit cases (`n=14` all admissible `k`, all `n=16` cases and selected
+`n=18,20` cases, and a full streaming verification of `n=22, d=11`) and a general
+constructor implementing all branches of the uniform proof are in
+[`constructor/`](constructor/). See its README for the exact verified range and
+memory guards.
 
 ## Files
 
 - `q6_p48.json` — certificate: 4 paths of 49 vertices covering all 192 edges of `Q_6`.
 - `q10_p640.json` — certificate: 8 paths of 641 vertices covering all 5120 edges of `Q_10`.
+- `q12_p3072.json` — certificate: 8 paths of 3073 vertices covering all 24576 edges of `Q_12`.
 - `verify_q6.py` — verifies `q6_p48.json`.
 - `verify_q10_p640.py` — verifies `q10_p640.json`.
+- `verify_q12_p3072.py` — verifies `q12_p3072.json`.
 - `article_ja.md` — Japanese explanatory article with the full proof flow and references.
 
 ### Verification
@@ -33,14 +48,18 @@ python verify_q6.py
 
 python verify_q10_p640.py q10_p640.json
 # VERIFIED: Q_10 decomposed into 8 edge-disjoint paths of length 640; all 5120 edges covered exactly once.
+
+python verify_q12_p3072.py q12_p3072.json
+# VERIFIED: Q_12 decomposed into 8 edge-disjoint paths of length 3072; all 24576 edges covered exactly once.
 ```
 
 SHA-256:
 
-- `q6_p48.json`: `0E0D9B38F6F4E8506BE6BBEB123CDC0DFBF0C5EC9BCD9C6E64C8C7DBD03FA99A`
-- `q10_p640.json`: `87D2470E6A124D258EDDB8E536A82FC5BF285B584D389D6F122FEC239D38F988`
+- `q6_p48.json`: `2915522AE2CEFCBAFD370F7C710A3556BEB8D2FCACF69B140D8A52E48344F0B4`
+- `q10_p640.json`: `5AFE4631AC594A3753AC259ECED254963B062F9C4DF6E23C202CCB1EAB2A9646`
+- `q12_p3072.json`: `7796F3A5726CD05D85248600FC2639885BFF0645F33E55B4B16C61C588DDD0E1`
 
-## Why these two cases were the gaps
+## Why these three cases were the gaps
 
 ### n=6
 
@@ -80,6 +99,31 @@ visit at most 640 vertices. The construction in `q10_p640.json` uses a
 non-translation affine symmetry group `C_8` (coordinate permutation
 `(0 1 2 3)(4 5 6 7)(8)(9)` plus translation `545`) and a SAT search with cycle cuts
 on the quotient.
+
+### n=12
+
+`|E(Q_12)| = 12 * 2^11 = 24576 = 3 * 2^13`, and admissible `k < 4096` are
+
+```
+1,2,3,4,6,8,12,16,24,32,48,64,96,128,192,256,384,512,768,1024,1536,2048,3072
+```
+
+- `k <= 256` (16 values): Axenovich–Offner–Tompkins, Theorem 2
+  (`k <= 2^12/12 = 341.33...`).
+- `k=512,1024,2048`: split Hamilton cycles of `Q_12` (length 4096) into equal paths.
+- `k=384,768,1536`: Axenovich–Offner–Tompkins, Theorem 1 gives
+  `C_768`/`C_1536`/`C_3072`; split each cycle in half.
+- `k=3072`: explicit decomposition into eight `P_3072` (`q12_p3072.json`).
+
+The `k=3072` construction uses the analogous non-translation affine symmetry
+group `C_8` with coordinate permutation
+`(0 1 2 3)(4 5 6 7)(8)(9)(10)(11)` plus translation `545`. The quotient
+`Q_12/H` has 512 vertices and 3072 edge orbits. The SAT search used CaDiCaL153
+with 45,048 variables and 1,418,225 base clauses (all square cuts, endpoint
+parity constraints, and 851 accumulated cycle cuts); adding all 1,802,240
+6-cycle cuts and resuming found the fundamental path at iteration 3
+(34.8 s solve time, 35.2 s wall). The certificate has 8 simple paths of 3073
+vertices covering all 24576 edges.
 
 ## References
 
